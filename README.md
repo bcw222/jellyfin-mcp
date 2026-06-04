@@ -31,9 +31,9 @@ Includes 10 reference guides the AI can consult to help with Jellyfin setup and 
 
 ### Safety controls
 
-- **Read-only mode** — prevent all writes with `-read-only`
-- **Disable destructive operations** — block deletes, restarts, and shutdowns with `-disable-destructive`
-- **Toolset scoping** — expose only the tool groups you need with `-toolsets`
+- **Read-only mode** — prevent all writes with `--read-only`
+- **Disable destructive operations** — block deletes, restarts, and shutdowns with `--disable-destructive`
+- **Toolset scoping** — expose only the tool groups you need with `--toolsets`
 - **Confirmation required** — destructive operations require explicit `confirm=true`; the AI is instructed to ask the user before any write operation
 - **HTTP authentication** — bearer token auth for HTTP transport
 
@@ -189,7 +189,7 @@ With CLI flags:
   "mcpServers": {
     "jellyfin": {
       "command": "npx",
-      "args": ["-y", "@jaredtrent/jellyfin-mcp", "-read-only", "-toolsets", "discovery,media,playback"],
+      "args": ["-y", "@jaredtrent/jellyfin-mcp", "--read-only", "--toolsets", "discovery,media,playback"],
       "env": {
         "JELLYFIN_URL": "https://jellyfin_host:8920",
         "JELLYFIN_API_KEY": "your_api_key"
@@ -206,7 +206,7 @@ Alternatively, connect via HTTP transport:
 ```sh
 JELLYFIN_URL=https://jellyfin_host:8920 \
 JELLYFIN_API_KEY=your_api_key \
-jellyfin-mcp -http -http-token your_secret_token
+jellyfin-mcp --http --http-token your_secret_token
 ```
 
 2. In the MetaMCP dashboard, add a new **Streamable HTTP** server:
@@ -222,7 +222,7 @@ jellyfin-mcp supports two transport modes. Use whichever your MCP client require
 | Transport | Flag | When to use |
 |-----------|------|-------------|
 | **stdio** | *(default)* | Claude Desktop, Claude Code, and most MCP clients that launch a local process |
-| **Streamable HTTP** | `-http` | MetaMCP (HTTP mode), or any client that connects to a remote URL |
+| **Streamable HTTP** | `--http` | MetaMCP (HTTP mode), or any client that connects to a remote URL |
 
 **stdio** — the server communicates over stdin/stdout. The MCP client starts `jellyfin-mcp` as a subprocess and manages its lifecycle. This is the simplest setup and works with most clients.
 
@@ -230,10 +230,10 @@ jellyfin-mcp supports two transport modes. Use whichever your MCP client require
 
 ```sh
 # Start in HTTP mode on localhost
-jellyfin-mcp -http
+jellyfin-mcp --http
 
 # Listen on all interfaces with auth (required for non-localhost)
-jellyfin-mcp -http -addr 0.0.0.0:8080 -http-token your_secret_token
+jellyfin-mcp --http --addr 0.0.0.0:8080 --http-token your_secret_token
 ```
 
 The HTTP server also exposes `/health` (returns `{"status":"ok"}`) for monitoring and load balancer health checks. Sessions time out after 30 minutes of inactivity.
@@ -244,12 +244,12 @@ The HTTP server also exposes `/health` (returns `{"status":"ok"}`) for monitorin
 
 | Flag | Description | Default |
 |------|-------------|---------|
-| `-toolsets` | Comma-separated toolset groups to enable | all |
-| `-read-only` | Only register read-only tools — no writes, deletes, or mutations | off |
-| `-disable-destructive` | Skip destructive tools (delete, restart, shutdown) while allowing other writes | off |
-| `-http` | Run as Streamable HTTP server instead of stdio | off |
-| `-addr` | HTTP listen address | `127.0.0.1:8080` |
-| `-http-token` | Bearer token for HTTP authentication (required when listening on non-localhost) | none |
+| `--toolsets` | Comma-separated toolset groups to enable | all |
+| `--read-only` | Only register read-only tools — no writes, deletes, or mutations | off |
+| `--disable-destructive` | Skip destructive tools (delete, restart, shutdown) while allowing other writes | off |
+| `--http` | Run as Streamable HTTP server instead of stdio | off |
+| `--addr` | HTTP listen address | `127.0.0.1:8080` |
+| `--http-token` | Bearer token for HTTP authentication (required when listening on non-localhost) | none |
 
 ### Environment variables
 
@@ -261,7 +261,7 @@ The HTTP server also exposes `/health` (returns `{"status":"ok"}`) for monitorin
 
 ### Toolsets
 
-31 tools organized into 8 groups. Enable specific groups with `-toolsets discovery,media,...` to reduce context size and keep the AI focused. By default, all toolsets are enabled.
+31 tools organized into 8 groups. Enable specific groups with `--toolsets discovery,media,...` to reduce context size and keep the AI focused. By default, all toolsets are enabled.
 
 | Toolset | Tools | Covers |
 |---------|-------|--------|
@@ -274,22 +274,22 @@ The HTTP server also exposes `/health` (returns `{"status":"ok"}`) for monitorin
 | `livetv` | 2 | Channels, guide, recordings, DVR |
 | `analytics` | 1 | Stats, codec reports, duplicates |
 
-For a casual "search and play" setup, `-toolsets discovery,media,playback` is a good starting point. Add `user` for playlist/collection management or `admin` for server maintenance. See [tools](internal/server/tools) for the full list with descriptions.
+For a casual "search and play" setup, `--toolsets discovery,media,playback` is a good starting point. Add `user` for playlist/collection management or `admin` for server maintenance. See [tools](internal/server/tools) for the full list with descriptions.
 
 ### Access control examples
 
 ```sh
 # Casual use — search, browse, and play only (13 read-only + playback tools)
-jellyfin-mcp -toolsets discovery,media,playback
+jellyfin-mcp --toolsets discovery,media,playback
 
 # Shared family server — allow playlists and favorites, block all admin operations
-jellyfin-mcp -toolsets discovery,media,user,playback
+jellyfin-mcp --toolsets discovery,media,user,playback
 
 # Full access, but protect against accidental deletes/restarts
-jellyfin-mcp -disable-destructive
+jellyfin-mcp --disable-destructive
 
 # Monitoring/analytics only — no writes at all
-jellyfin-mcp -read-only -toolsets discovery,analytics
+jellyfin-mcp --read-only --toolsets discovery,analytics
 ```
 
 ## MCP capabilities
@@ -308,9 +308,9 @@ Beyond tools, jellyfin-mcp implements several MCP protocol features that compati
 
 ## Important notes
 
-**API key permissions** — The API key grants full access to whatever Jellyfin permissions are available. For shared or less trusted setups, pair it with `-read-only` or `-toolsets` to limit what the AI can do.
+**API key permissions** — The API key grants full access to whatever Jellyfin permissions are available. For shared or less trusted setups, pair it with `--read-only` or `--toolsets` to limit what the AI can do.
 
-**Network exposure** — In stdio mode, the server is only accessible to the local MCP client process. In HTTP mode, use `-http-token` whenever the server is reachable beyond localhost. The server refuses to start on a non-localhost address without a token.
+**Network exposure** — In stdio mode, the server is only accessible to the local MCP client process. In HTTP mode, use `--http-token` whenever the server is reachable beyond localhost. The server refuses to start on a non-localhost address without a token.
 
 **Jellyfin version** — Tested against Jellyfin 10.8+ and 10.9+. Older versions may be missing some API endpoints (e.g., playback reporting, activity log queries).
 

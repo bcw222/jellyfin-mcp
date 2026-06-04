@@ -91,9 +91,9 @@ Append flags after the package name in the `args` array:
 
 | Flag | Description |
 |------|-------------|
-| `-toolsets` | Comma-separated groups: `discovery`, `media`, `user`, `playback`, `admin`, `content`, `analytics`, `livetv` |
-| `-read-only` | Only register read-only tools |
-| `-disable-destructive` | Skip destructive tools (delete, restart, shutdown) |
+| `--toolsets` | Comma-separated groups: `discovery`, `media`, `user`, `playback`, `admin`, `content`, `analytics`, `livetv` |
+| `--read-only` | Only register read-only tools |
+| `--disable-destructive` | Skip destructive tools (delete, restart, shutdown) |
 
 ## Tools (31)
 
@@ -191,8 +191,8 @@ Pre-built multi-step workflows: `find-and-play`, `resume-watching`, `whats-new`,
 ## Safety
 
 - Destructive operations require explicit `confirm=true` — the AI is instructed to ask first
-- `-read-only` and `-disable-destructive` flags for restricted environments
-- `-toolsets` to expose only the tool groups you need
+- `--read-only` and `--disable-destructive` flags for restricted environments
+- `--toolsets` to expose only the tool groups you need
 
 ## Platform
 
