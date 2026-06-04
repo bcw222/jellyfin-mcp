@@ -1,0 +1,16 @@
+.git/
+.gitignore
+.github/
+.vscode/
+.idea/
+*.md
+npm/
+build/
+dist/
+*.exe
+*.test
+*.out
+.env
+.env.*
+.DS_Store
+Thumbs.db

@@ -1,0 +1,11 @@
+services:
+  jellyfin-mcp:
+    build: .
+    container_name: jellyfin-mcp
+    ports:
+      - "8080:8080"
+    environment:
+      JELLYFIN_URL: https://jellyfin_host:8920
+      JELLYFIN_API_KEY: your_api_key
+      TZ: UTC
+    restart: unless-stopped
